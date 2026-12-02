@@ -7,7 +7,7 @@ def stepDistance (curr target : Char) : Nat :=
   let diff := (indexTarget + 6 - indexCurr) % 6
   if diff == 0 then 6 else diff
 
--- Compute total distance given a list of instruction characters
+-- compute the total distance given a list of instruction characters
 def solve (chars : List Char) : Nat :=
   -- we use the next target character to update a local status (accum and char)
   let (totalDist, _) := chars.foldl
@@ -17,8 +17,8 @@ def solve (chars : List Char) : Nat :=
 
 def sortThenSolve (chars : List Char) : Nat :=
   let reverseRank (c : Char) : Nat := (6 - colorIndex c) % 6
-  let sorted := chars.toArray.qsort (fun (a b : Char) => (reverseRank a < reverseRank b))
-  solve sorted.toList
+  let condition (a b : Char) : Bool := reverseRank a < reverseRank b
+  solve (chars.toArray.qsort condition).toList
 
 def main (_ : List String) : IO UInt32 := do
   let lines ← IO.FS.lines "input.txt"
