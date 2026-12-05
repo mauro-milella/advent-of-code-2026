@@ -5,3 +5,13 @@ name = "Regex"
 git = "https://github.com/pandaman64/lean-regex"
 rev = "v4.29.0"
 subDir = "regex"
+
+[[lean_lib]]
+name = "aoc"
+srcDir = "src"
+roots = ["day05.parsing", "day05.commands"]
+
+[[lean_exe]]
+name = "day05"
+srcDir = "src"
+root = "day05.solve"
