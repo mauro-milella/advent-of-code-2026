@@ -14,13 +14,8 @@ def parseBrackets (s : String) : List String :=
 def parsedInputExample := parseBrackets inputExample
 #eval parsedInputExample[0]!
 
-def pairs : List String -> List (String × String)
-  | [] => []
-  | x::xs => xs.map (fun y => (x, y)) ++ pairs xs
-
-def triples : List String -> List (String × String × String)
-  | [] => []
-  | x :: xs => (pairs xs).map (fun (y, z) => (x, y, z)) ++ triples xs
+def triples (xs : List String) : List (String × String × String) :=
+  xs.flatMap fun a => xs.flatMap fun b => xs.map fun c => (a, b, c)
 
 def commands := inputExample |> parseBrackets |> triples
 #eval commands[0]!
@@ -58,12 +53,56 @@ def microwaveBackspace (x : Nat) : Nat :=
 
 --- end of commands ---
 
+--- commands application ---
+
+def applyCommand (x : Nat) (c : String) : Nat :=
+  if c == "oct" then microwaveOctal x
+  else if c == "bksp" then microwaveBackspace x 
+  -- c.drop returns a String.Slice, hence the toString
+  else if c.startsWith "*" then microwaveMultiplies x ((c.drop 1 |> toString |>.toNat!))
+  else if c.startsWith "/" then microwaveDivides x ((c.drop 1 |> toString |>.toNat!))
+  else match c.splitOn "->" with
+    | [old, new] => microwaveReplace x old new
+    | _ => microwaveInsert x c.toNat!
+
+def applyCommandLimited (x : Nat) (c : String) : Nat :=
+  let y := applyCommand x c
+  if y > 9999 then x else y
+
+def applyTriple (triple : String × String × String) : Nat :=
+  let (a, b, c) := triple
+  [a, b, c].foldl applyCommand 0
+
+def applyAllTriples (commandTriples: List (String × String × String)) : Nat :=
+  ((commandTriples.map applyTriple).eraseDups).sum
+
+-- partial because Lean4 does not know about the termination of this
+partial def bfs (commands : List String) (frontier : List Nat) (visited : Array Bool) : Array Bool :=
+  if frontier.isEmpty then visited
+  else
+    let (next, visited) := frontier.foldl (fun (acc, vis) x =>
+      commands.foldl (fun (acc, vis) b =>
+        let y := applyCommandLimited x b
+        if vis[y]! then (acc, vis)
+        else (y :: acc, vis.set! y true)) (acc, vis)) ([], visited)
+    bfs commands next visited
+
+def sumReachable (commands : List String) : Nat :=
+  let start := (Array.replicate 10000 false).set! 0 true
+  let visited := bfs commands [0] start
+  (List.range 10000).foldl (fun s i => if visited[i]! then s + i else s) 0
+
+#eval sumReachable (parseBrackets inputExample) -- 35332647
+
+--- end of commands application ---
+
 
 def main (_ : List String) : IO UInt32 := do
   let lines ← IO.FS.lines "input.txt"
+  let commands := parseBrackets lines[0]!
 
-  let content := String.join lines.toList
-  IO.println content
+  IO.println s!"Part 1: {applyAllTriples (triples commands)}"
+  IO.println s!"Part 2: {sumReachable commands}"
 
   return 0
 
