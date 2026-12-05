@@ -1,0 +1,7 @@
+name = "aoc2026"
+
+[[require]]
+name = "Regex"
+git = "https://github.com/pandaman64/lean-regex"
+rev = "v4.29.0"
+subDir = "regex"

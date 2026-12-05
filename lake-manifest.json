@@ -1,0 +1,15 @@
+{"version": "1.1.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/pandaman64/lean-regex",
+   "type": "git",
+   "subDir": "regex",
+   "scope": "",
+   "rev": "cdfe4c8469625510e0e4d5b3d2af51e6acd8e100",
+   "name": "Regex",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v4.29.0",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "aoc2026",
+ "lakeDir": ".lake"}
