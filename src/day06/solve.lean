@@ -23,9 +23,10 @@ partial def bfs (graph : Std.HashMap Nat (List Nat)) (frontier : List Nat)
   -- by the caller
   let dist := frontier.foldl (fun m u => m.insert u d) dist
   -- avoid visiting stuff again
-  let next := (frontier.flatMap (graph.getD · [])).filter (fun v => !dist.contains v)
+  let next := (frontier.flatMap (graph.getD · [])).eraseDups.filter (fun v => !dist.contains v)
   bfs graph next (d + 1) dist
 
+def manhattan (a b : Int × Int) : Nat := (a.1 - b.1).natAbs + (a.2 - b.2).natAbs
 
 def main (_ : List String) : IO UInt32 := do
   let lines ← IO.FS.lines "input.txt"
@@ -40,6 +41,35 @@ def main (_ : List String) : IO UInt32 := do
   let maxD := dist.fold (fun m _ d => max m d) 0
   let deepest := dist.fold (fun acc u d => if d == maxD then u else acc) 0
   IO.println s!"Centre (max dist {maxD}): {deepest}"
+
+  
+  -- part 2
+   -- id 1 is fixed at: 47,30.
+   -- id 2 is fixed at: 29,59.
+   -- id 3 is fixed at: 56,35.
+   -- what is the coordinate for id 2026?
+
+   -- the transformation should preserve the distances!
+
+  let distA := (bfs graph [1]).getD 2026 0
+  let distB := (bfs graph [2]).getD 2026 0
+  let distC := (bfs graph [3]).getD 2026 0
+
+  -- Dist(2026, 1): 37
+  -- Dist(2026, 2): 10
+  -- Dist(2026, 3): 41
+  -- we could solve this pen and paper, yey
+  IO.println s!"Dist(2026, 1): {distA}"
+  IO.println s!"Dist(2026, 2): {distB}"
+  IO.println s!"Dist(2026, 3): {distC}"
+
+  -- Nat to Int conversion due to how Manhattan distance is implemented
+  let p1 : Int × Int := (47, 30)   -- id 1
+  let p2 : Int × Int := (29, 59)   -- id 2
+  let p3 : Int × Int := (56, 35)   -- id 3
+
+
+
 
   return 0
 
