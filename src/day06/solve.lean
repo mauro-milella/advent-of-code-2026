@@ -28,6 +28,12 @@ partial def bfs (graph : Std.HashMap Nat (List Nat)) (frontier : List Nat)
 
 def manhattan (a b : Int × Int) : Nat := (a.1 - b.1).natAbs + (a.2 - b.2).natAbs
 
+def transforms : List (Int × Int→ Int × Int) :=
+  [fun (a, b) => (a, b), fun (a, b) => (-a, b),  
+  fun (a, b) => (a, -b), fun (a, b) => (-a, -b),
+  fun (a, b) => (b, a),  fun (a, b) => (-b, a),  
+  fun (a, b) => (b, -a), fun (a, b) => (-b, -a)]
+
 def main (_ : List String) : IO UInt32 := do
   let lines ← IO.FS.lines "input.txt"
 
@@ -68,8 +74,45 @@ def main (_ : List String) : IO UInt32 := do
   let p2 : Int × Int := (29, 59)   -- id 2
   let p3 : Int × Int := (56, 35)   -- id 3
 
+  -- take two corners c0 and c1, with distances_c0 (d0) and distances_c1 (d1)
+  let corners := graph.fold (fun acc u ns => if ns.length == 2 then u :: acc else acc) []
+  let c0 := corners.head!
+  let d0 := bfs graph [c0]
+  let others := corners.filter (· != c0)
 
+  let c1 := others.foldl (fun b c => if d0.getD c 0 < d0.getD b 0 then c else b) others.head!
+  let d1 := bfs graph [c1]
 
+  -- side length (this is 40 in my personal input)
+  let L : Int := d0.getD c1 0 
+  -- leverage the rays casted from the two corners to identify a spot
+  let pos (n : Nat) : Int × Int :=
+    let a : Int := d0.getD n 0
+    let b : Int := d1.getD n 0
+    let x := (a - b + L) / 2
+    (x, a - x)
+
+  -- try all 8 placements of the grid
+  -- keep the one that puts 1, 2, 3 where they belong with only legal transforms
+  for f in transforms do
+    let q := f (pos 1)
+    let shift := (p1.1 - q.1, p1.2 - q.2)
+    let place := fun n => let v := f (pos n); (v.1 + shift.1, v.2 + shift.2)
+    if place 2 == p2 && place 3 == p3 then
+      IO.println s!"2026 is at {place 2026}"
+
+  -- naive solution with final guess
+  -- let r := distA
+  -- let mut sols := []
+  -- for i in [0 : 2 * distA + 1] do
+  --   for j in [0 : 2 * distA + 1] do
+  --     let p : Int × Int := (p1.1 - r + i, p1.2 - r + j)
+  --     if manhattan p p1 == distA && manhattan p p2 == distB && manhattan p p3 == distC then
+  --       sols := p :: sols
+  --
+  -- -- Solutions: [(39, 59), (38, 58), (37, 57), (36, 56), (35, 55), (34, 54), (33, 53), (32, 52), (31, 51), (30, 50), (29, 49)]
+  -- -- only one solution should derive from a legal transformation (flips and rotations)
+  -- IO.println s!"Solutions: {sols}"
 
   return 0
 
